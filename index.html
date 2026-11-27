@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trợ lý AI</title>
+<style>
+:root{--bg:#06182f;--panel:rgba(255,255,255,.07);--text:#e8f4ff;--muted:#8fb3d1;--border:rgba(160,210,255,.2);--user:rgba(56,160,255,.3);--accent:#38bdf8;--accent-text:#032238;--code:rgba(0,10,30,.5);color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:radial-gradient(ellipse 120% 60% at 50% -5%,rgba(110,205,255,.45),rgba(110,205,255,0) 70%),linear-gradient(180deg,#0d5c9e 0%,#0a4580 25%,#072e5c 50%,#041d40 75%,#020b1e 100%);background-color:#06182f;color:var(--text);position:relative;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);pointer-events:none}
+body::before{width:60vmax;height:60vmax;left:-20vmax;top:-25vmax;background:rgba(90,200,255,.22);animation:drift1 22s ease-in-out infinite alternate}
+body::after{width:50vmax;height:50vmax;right:-20vmax;bottom:-22vmax;background:rgba(30,90,200,.28);animation:drift2 28s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(12vmax,10vmax)}}
+@keyframes drift2{to{transform:translate(-10vmax,-8vmax)}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(4,26,56,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+header h1{font-size:17px;margin:0;font-weight:600}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px}
+.ghost:hover{background:var(--panel)}
+#chat{flex:1;overflow-y:auto;padding:16px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex}
+.msg.user{justify-content:flex-end}
+.bubble{max-width:88%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.user .bubble{background:linear-gradient(135deg,rgba(56,189,248,.45),rgba(37,99,235,.5));border:1px solid rgba(160,220,255,.3);border-bottom-right-radius:4px}
+.ai .bubble{background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-left-radius:4px}
+.bubble pre{background:var(--code);padding:10px;border-radius:8px;overflow-x:auto;margin:8px 0;white-space:pre}
+.bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.bubble :not(pre)>code{background:var(--code);padding:1px 5px;border-radius:4px}
+.empty{text-align:center;color:var(--muted);margin-top:12vh}
+.empty h2{color:var(--text);margin:0 0 6px;font-size:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chips button{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:8px 14px}
+.chips button:hover{border-color:var(--accent)}
+footer{padding:12px 16px;border-top:1px solid var(--border);background:rgba(2,12,30,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.row{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:160px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font:inherit;background:var(--panel);color:var(--text);outline:none}
+textarea::placeholder{color:var(--muted)}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+#send{background:var(--accent);color:var(--accent-text);border:0;border-radius:12px;padding:10px 18px;font-weight:600}
+#send:disabled{opacity:.5;cursor:default}
+.note{max-width:760px;margin:6px auto 0;font-size:12px;color:var(--muted);text-align:center}
+.err{color:#ff9a9a}
+
+.hbtns{display:flex;gap:8px}
+#settings{position:fixed;inset:0;background:rgba(0,8,24,.6);display:none;align-items:flex-start;justify-content:center;padding:16px;z-index:5;overflow-y:auto}
+#settings.show{display:flex}
+.card{width:100%;max-width:520px;margin-top:4vh;background:#0b2e58;border:1px solid var(--border);border-radius:16px;padding:18px}
+.card h2{margin:0 0 8px;font-size:20px}
+.card ol{padding-left:20px;margin:8px 0}
+.card a{color:var(--accent)}
+.card label{display:block;font-size:14px;color:var(--muted);margin-top:10px}
+.card input{width:100%;margin:4px 0 4px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit;background:rgba(0,10,30,.5);color:var(--text);outline:none}
+.card input:focus{border-color:var(--accent)}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.primary{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.small{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trợ lý AI</h1>
+  <div class="hbtns">
+    <button class="ghost" id="clear">Chat mới</button>
+    <button class="ghost" id="open">⚙ Cài đặt</button>
+  </div>
+</header>
+<main id="chat"><div class="wrap" id="list"></div></main>
+<footer>
+  <div class="row">
+    <textarea id="input" rows="1" placeholder="Nhập tin nhắn…"></textarea>
+    <button id="send">Gửi</button>
+  </div>
+  <div class="note">Nhấn Enter để gửi, Shift+Enter để xuống dòng. AI có thể trả lời sai, hãy kiểm tra thông tin quan trọng.</div>
+</footer>
+
+<div id="settings">
+  <div class="card">
+    <h2>Cài đặt AI miễn phí</h2>
+    <div>Trang này dùng AI Gemini của Google, miễn phí, không cần thẻ ngân hàng. Bạn cần một “API key” riêng:</div>
+    <ol>
+      <li>Mở <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> và đăng nhập tài khoản Google.</li>
+      <li>Bấm “Get API key”, rồi “Create API key”.</li>
+      <li>Sao chép key và dán vào ô bên dưới.</li>
+    </ol>
+    <label for="key">API key</label>
+    <input id="key" type="password" autocomplete="off" placeholder="Dán API key vào đây">
+    <label for="model">Mô hình AI</label>
+    <input id="model" list="models" autocomplete="off" placeholder="gemini-2.5-flash-lite">
+    <datalist id="models"></datalist>
+    <div class="small" id="mnote">Nếu bị lỗi “không tìm thấy mô hình”, hãy chọn tên khác trong danh sách gợi ý.</div>
+    <div class="small">Key chỉ được lưu trong trình duyệt của bạn, không nằm trong mã của trang web. Với gói miễn phí, Google có thể dùng nội dung chat để cải thiện sản phẩm, nên đừng gửi thông tin riêng tư.</div>
+    <div class="btns">
+      <button class="primary" id="save">Lưu</button>
+      <button class="ghost" id="close">Đóng</button>
+      <button class="ghost" id="wipe">Xóa key</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API='https://generativelanguage.googleapis.com/v1beta/',DEF='gemini-2.5-flash-lite';
+  var SYS='Bạn là một trợ lý AI hữu ích, thân thiện. Hãy trả lời bằng ngôn ngữ mà người dùng đang viết (mặc định là tiếng Việt), rõ ràng và ngắn gọn. Dùng khối mã ``` khi viết code.';
+  var list=document.getElementById('list'),chat=document.getElementById('chat'),
+      input=document.getElementById('input'),sendBtn=document.getElementById('send'),
+      clearBtn=document.getElementById('clear'),panel=document.getElementById('settings'),
+      keyIn=document.getElementById('key'),modelIn=document.getElementById('model'),
+      dl=document.getElementById('models'),mnote=document.getElementById('mnote');
+  var history=[],busy=false,ctrl=null,mem={};
+
+  function load(k){try{return localStorage.getItem(k)||''}catch(e){return mem[k]||''}}
+  function store(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){mem[k]=v}}
+
+  function esc(s){return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function render(t){
+    var parts=t.split('```'),out='';
+    for(var i=0;i<parts.length;i++){
+      if(i%2===1){
+        var p=parts[i],nl=p.indexOf('\n');
+        if(nl>-1&&/^[\w+#.-]*$/.test(p.slice(0,nl).trim()))p=p.slice(nl+1);
+        out+='<pre><code>'+esc(p.replace(/\n$/,''))+'</code></pre>';
+      }else{
+        out+=esc(parts[i]).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+      }
+    }
+    return out;
+  }
+  function addMsg(role,text){
+    var m=document.createElement('div');m.className='msg '+role;
+    var b=document.createElement('div');b.className='bubble';
+    if(role==='user')b.textContent=text;else b.innerHTML=render(text);
+    m.appendChild(b);list.appendChild(m);scroll();return b;
+  }
+  function scroll(){chat.scrollTop=chat.scrollHeight}
+  function showEmpty(){
+    list.innerHTML='';
+    var e=document.createElement('div');e.className='empty';
+    e.innerHTML='<h2>Tôi có thể giúp gì cho bạn?</h2><div>Hãy hỏi bất cứ điều gì.</div><div class="chips"></div>';
+    var chips=e.querySelector('.chips');
+    ['Giải thích AI là gì','Viết email xin nghỉ phép','Dạy tôi tiếng Anh cơ bản','Gợi ý thực đơn cho tuần này'].forEach(function(q){
+      var c=document.createElement('button');c.textContent=q;c.onclick=function(){input.value=q;go()};chips.appendChild(c);
+    });
+    list.appendChild(e);
+  }
+  function setBusy(v){busy=v;sendBtn.textContent=v?'Dừng':'Gửi'}
+
+  function friendly(status,msg){
+    if(status===400||status===403)return 'API key chưa đúng hoặc không có quyền. Hãy mở Cài đặt và dán lại key.'+(msg?'\n('+msg+')':'');
+    if(status===404)return 'Không tìm thấy mô hình này. Hãy mở Cài đặt và chọn tên mô hình khác trong danh sách.';
+    if(status===429)return 'Đã hết hạn mức miễn phí tạm thời. Hãy đợi một lúc rồi thử lại, hoặc chọn mô hình khác trong Cài đặt.';
+    return 'AI đang gặp lỗi (mã '+status+'), hãy thử lại sau.';
+  }
+
+  async function loadModels(){
+    var key=load('ai_key');if(!key)return;
+    try{
+      var r=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':key}});
+      if(!r.ok)return;
+      var j=await r.json(),names=[];
+      (j.models||[]).forEach(function(m){
+        var n=(m.name||'').replace('models/','');
+        if(n.indexOf('gemini')===0&&(m.supportedGenerationMethods||[]).indexOf('generateContent')>-1)names.push(n);
+      });
+      dl.innerHTML='';
+      names.forEach(function(n){var o=document.createElement('option');o.value=n;dl.appendChild(o)});
+      mnote.textContent='Đã tải '+names.length+' mô hình gợi ý. Bấm vào ô “Mô hình AI” để chọn. Tên có chữ “flash” thường nhanh và có gói miễn phí.';
+    }catch(e){}
+  }
+  function openSettings(){
+    keyIn.value=load('ai_key');modelIn.value=load('ai_model')||DEF;
+    panel.classList.add('show');loadModels();
+  }
+  function closeSettings(){panel.classList.remove('show')}
+  document.getElementById('open').onclick=openSettings;
+  document.getElementById('close').onclick=closeSettings;
+  document.getElementById('save').onclick=function(){
+    store('ai_key',keyIn.value.trim());store('ai_model',modelIn.value.trim()||DEF);
+    if(keyIn.value.trim())closeSettings();else mnote.textContent='Bạn chưa dán API key.';
+  };
+  document.getElementById('wipe').onclick=function(){store('ai_key','');keyIn.value='';mnote.textContent='Đã xóa key khỏi trình duyệt này.'};
+  panel.addEventListener('click',function(e){if(e.target===panel)closeSettings()});
+
+  async function go(){
+    if(busy){if(ctrl)ctrl.abort();return}
+    var text=input.value.trim();if(!text)return;
+    var key=load('ai_key');
+    if(!key){openSettings();return}
+    var model=load('ai_model')||DEF;
+    if(!history.length)list.innerHTML='';
+    input.value='';input.style.height='auto';
+    history.push({role:'user',content:text});addMsg('user',text);
+    var b=addMsg('ai','…');setBusy(true);ctrl=new AbortController();
+    var acc='';
+    try{
+      var res=await fetch(API+'models/'+encodeURIComponent(model)+':streamGenerateContent?alt=sse',{
+        method:'POST',signal:ctrl.signal,
+        headers:{'Content-Type':'application/json','x-goog-api-key':key},
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:SYS}]},
+          contents:history.map(function(h){return {role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]}})
+        })
+      });
+      if(!res.ok){
+        var em='';try{var j=await res.json();em=(j.error&&j.error.message)||''}catch(e){}
+        throw new Error(friendly(res.status,em));
+      }
+      var reader=res.body.getReader(),dec=new TextDecoder(),buf='';
+      while(true){
+        var o=await reader.read();if(o.done)break;
+        buf+=dec.decode(o.value,{stream:true});
+        var lines=buf.split('\n');buf=lines.pop();
+        lines.forEach(function(line){
+          line=line.trim();if(line.indexOf('data:')!==0)return;
+          try{
+            var ev=JSON.parse(line.slice(5)),c=ev.candidates&&ev.candidates[0];
+            ((c&&c.content&&c.content.parts)||[]).forEach(function(p){if(p.text)acc+=p.text});
+          }catch(e){}
+        });
+        if(acc){b.innerHTML=render(acc);scroll()}
+      }
+      if(!acc)throw new Error('AI không trả lời được câu này. Hãy thử hỏi theo cách khác.');
+      history.push({role:'assistant',content:acc});
+    }catch(e){
+      if(e&&e.name==='AbortError'){
+        b.innerHTML=render(acc+(acc?'\n\n':'')+'(đã dừng)');
+        if(acc)history.push({role:'assistant',content:acc});else history.pop();
+      }else{
+        b.textContent=(e&&e.message&&e.message.indexOf('Failed to fetch')<0)?e.message:'Không kết nối được. Hãy kiểm tra mạng.';
+        b.classList.add('err');history.pop();
+      }
+    }
+    setBusy(false);ctrl=null;
+  }
+  sendBtn.onclick=go;
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}});
+  input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
+  clearBtn.onclick=function(){if(ctrl)ctrl.abort();history=[];showEmpty()};
+  showEmpty();
+  if(!load('ai_key'))openSettings();
+})();
+</script>
+</body>
+</html>
